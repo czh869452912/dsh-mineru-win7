@@ -41,7 +41,7 @@ $testOutput = Join-Path $env:TEMP ('mineru-check-' + [guid]::NewGuid().ToString(
 没有浏览器时可显式使用 `--no-browser`，省略三个浏览器参数；回执不会包含浏览器验收。
 output 必须是新的短目录，建议在系统临时目录中。工具清除子进程的模型凭据、
 DSH 配置及 Python 搜索路径环境继承，设置独立 DSH_HOME 并禁用遥测。
-测试 jobs 控制器使用真实宿主 ToolJobsPlugin 的 quiet 通知，避免后台完成唤醒 LLM。
+测试 jobs 控制器使用真实宿主 CurrentToolJobs 的 quiet 通知，避免后台完成唤醒 LLM。
 
 ## 流程和判定
 

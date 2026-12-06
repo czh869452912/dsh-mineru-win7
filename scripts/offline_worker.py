@@ -27,7 +27,7 @@ async def main(args):
     from apps.cli.plugin import run_plugin
     from dsh.boot.profile_boot import run_profile
     from dsh.core.tools import ToolExecutionInput
-    from dsh.jobs.tool_jobs import ToolJobsPlugin
+    from dsh.jobs.tool_current import CurrentToolJobs
     import dsh
     assert Path(dsh.__file__).resolve().parent.parent == root, "Host import escaped selected runtime"
     receipt = dict(phase=args.phase, checks=[], python=sys.version, executable=sys.executable,
@@ -61,7 +61,7 @@ async def main(args):
         else:
             # Quiet delivery exercises the real bundled jobs controller without
             # waking an LLM. Minimal sessions intentionally omit that controller.
-            await ctx.plugin(ToolJobsPlugin, config=dict(completionDelivery="quiet"))
+            await ctx.plugin(CurrentToolJobs, config=dict(completionDelivery="quiet"))
             for identifier in ("mineru-offline-a", "mineru-offline-b"):
                 if args.phase == "fresh":
                     await ctx.sessionController.create(dict(sessionId=identifier, cwd=str(home.parent / "probes"), agentPreset="minimal"))
@@ -86,10 +86,10 @@ async def main(args):
                 return value
             async def job_finished(identifier, state):
                 deadline = time.monotonic() + 15
-                while ctx.jobs.get(identifier, caller=a)["status"] in ("running", "stopping"):
+                while ctx.jobs.get(identifier, caller=a.id)["status"] in ("running", "stopping"):
                     assert time.monotonic() < deadline, "job deadline"
                     await asyncio.sleep(0.05)
-                assert ctx.jobs.get(identifier, caller=a)["status"] == state
+                assert ctx.jobs.get(identifier, caller=a.id)["status"] == state
             if args.phase == "fresh":
                 probe_dir = home.parent / "probes"
                 probe_dir.mkdir(exist_ok=True)
@@ -121,6 +121,7 @@ async def main(args):
                 assert (await call(b, "job_output", dict(job_id=job), raw=True)).is_error
                 output_result = await call(a, "job_output", dict(job_id=job), raw=True)
                 assert not output_result.is_error and output_result.value["job"]["status"] == "completed"
+                assert json.loads(output_result.value["text"])["code"] in ("RESULT_SAVED", "RESULT_CACHED")
                 slow = probe_dir / "slow.pdf"
                 shutil.copyfile(str(sources[0]), str(slow))
                 identifier = (await call(a, "submit", dict(file_path=str(slow))))["task"]["task_id"]

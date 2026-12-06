@@ -3,11 +3,10 @@
 Windows 7 / Python 3.8.10 DSH 的独立 MinerU 客户端插件，连接自部署的
 legacy `/tasks` protocol v2 与 Doc2markdonw Office Gateway。运行时无第三方依赖。
 
-当前候选版 `0.1.0-rc.1` 已实现上传、任务状态、JSON/ZIP 下载、安全落盘、
+当前候选版 `0.1.0-rc.2` 面向 DSH Win7 `v0.2.2-r1`，已实现上传、任务状态、JSON/ZIP 下载、安全落盘、
 分段阅读、持久化缓存、会话隔离、宿主 jobs 后台等待和原版 Web 外壳中的可选面板。
-本机没有 MinerU GPU 服务；已验证本地协议与宿主集成，尚未完成真实服务、
-Win7 实机和完整发行验收。指定既有 x86/x64 Portable 中的插件安装、冷启动与卸载
-已完成定向检查，详见 [验证记录](docs/verification.md)。
+Web 构建绑定宿主上游提交 `38a6a5c9`，最低宿主版本为 `0.2.2`。
+真实 MinerU 服务与 Win7 SP1 实机验收仍待完成。历史验证见 [验证记录](docs/verification.md)。
 
 ## 安装
 
@@ -20,6 +19,17 @@ Win7 实机和完整发行验收。指定既有 x86/x64 Portable 中的插件安
 
 Portable 中用 `dsh.bat` 替代 `.venv\Scripts\python.exe dsh.py`。
 安装会复制当前快照；修改源码后需重新安装。不会默认修改任何产品预设。
+
+从 `0.1.0-rc.1` 迁移时，先停止 Web 后端，在新宿主中对同一个 profile 执行：
+
+```powershell
+.\dsh.bat plugin --profile web remove dsh-mineru-win7
+.\dsh.bat plugin --profile web add .\dsh-mineru-win7-0.1.0-rc.2.zip
+```
+
+跨宿主协议目标时，`upgrade` 会检查当前已安装版本的 Web 构建，因此旧包需要先移除。
+继续使用同一 DSH 主目录、服务地址、凭据引用和会话，可读回已有任务与产物。
+
 打包与移除：
 
 ```powershell
