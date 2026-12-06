@@ -1,6 +1,6 @@
 # 插件发布门槛
 
-候选版本为 0.1.0-rc.1。稳定发布前必须收齐同一份插件 ZIP 的证据。
+候选版本为 0.1.0-rc.2，目标宿主为 DSH Win7 v0.2.2-r1。稳定发布前必须收齐同一份插件 ZIP 的证据。
 本机没有 MinerU GPU 服务或 Win7 实机；不能把 offline-qualified 写成 stable-ready。
 这份插件门槛不替代宿主 scripts/verify_release.py 的完整 Portable 发行门禁。
 

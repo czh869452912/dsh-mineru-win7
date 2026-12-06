@@ -25,14 +25,18 @@ const {chromium} = require(playwrightModule || 'playwright');
       await page.screenshot({path:path.join(out,'removed.png')});
     } else {
       const entry = page.getByRole('button', {name:'MinerU', exact:true});
-      await entry.waitFor({timeout:30000});
       const intro = page.getByRole('button', {name:'继续', exact:true});
       const hasIntro = await intro.waitFor({state:'visible',timeout:5000}).then(() => true, () => false);
       if (hasIntro) {
         await intro.click();
       }
-      const skipKey = page.getByRole('button', {name:'稍后配置', exact:true});
-      if (await skipKey.waitFor({state:'visible',timeout:5000}).then(() => true, () => false)) await skipKey.click();
+      const start = page.getByRole('dialog', {name: /^(Get started|开始使用)$/});
+      if (await start.waitFor({state:'visible',timeout:5000}).then(() => true, () => false)) {
+        await start.getByRole('button', {name: /^(Add API Key|添加 API Key)$/}).click();
+        await page.getByRole('dialog', {name:/^(Add an API key to get started|添加一个 API Key 开始使用)$/})
+          .getByRole('button', {name:/^(Configure later|稍后配置)$/}).click();
+      }
+      await entry.waitFor({timeout:30000});
       await entry.click();
       const panel = page.getByRole('region', {name:'MinerU 文档解析'});
       await panel.waitFor();

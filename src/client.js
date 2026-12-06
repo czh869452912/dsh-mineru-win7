@@ -5,6 +5,7 @@ exports.apply = async function apply(ctx) {
   for (const row of contribution.descriptors) {
     for (const codec of [...row.parameters.map(item => item.codec), row.result]) {
       codec.schema = {parse(value) { if (typeof value !== 'string') throw new Error('Expected text'); return value; }};
+      codec.create = () => codec.schema;
     }
   }
   const unmount = await ctx.remote.$mount(contribution);

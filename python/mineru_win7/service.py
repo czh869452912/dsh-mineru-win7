@@ -9,6 +9,8 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
+from dsh.jobs.error import JobError
+
 from .artifacts import ArtifactBuilder
 from .errors import MinerUError, ServiceClosed
 from .files import snapshot_file
@@ -275,30 +277,30 @@ class MinerUService:
             jobs = self.ctx.get("jobs")
             if jobs is None:
                 raise fail("JOBS_UNAVAILABLE", "Background waiting requires the host jobs service and controller.")
-            output, stopped = {"text": "Waiting locally; remote task is not cancelled by job_kill."}, asyncio.Event()
+            stopped = asyncio.Event()
             background_execution = SimpleNamespace(agent=execution.agent, session=execution.agent.session, signal=stopped)
             options = dict(args, background=False)
 
             async def run():
                 try:
                     result = await self.execute("wait", options, background_execution)
-                    output["text"] = json.dumps(result, ensure_ascii=False)
-                    return {"status": "completed" if result["ok"] else "failed", "output": output["text"]}
+                    return {"status": "completed" if result["ok"] else "failed",
+                            "result": json.dumps(result, ensure_ascii=False)}
                 except (RequestCancelled, asyncio.CancelledError):
-                    return {"status": "killed", "output": "Local wait stopped; remote task was not cancelled."}
+                    return {"status": "killed", "detail": "Local wait stopped; remote task was not cancelled."}
                 except MinerUError as error:
-                    output["text"] = error.code + ": " + str(error)
-                    return {"status": "failed", "output": output["text"]}
+                    return {"status": "failed", "detail": error.code + ": " + str(error)}
 
-            def start():
+            def start(handle):
+                handle.updateProgress("Waiting for MinerU")
                 task = asyncio.create_task(run())
-                return dict(done=task, cancel=lambda reason=None: stopped.set(), readOutput=lambda: output["text"])
+                return dict(done=task, cancel=lambda reason=None: stopped.set())
 
             try:
-                job = jobs.start(dict(kind="mineru", label=record["source_name"], owner=execution.agent,
+                job = jobs.start(dict(kind="mineru", label=record["source_name"], owner=execution.agent.id,
                                       outputLimitBytes=8192, run=start))
-            except ValueError:
-                raise fail("JOBS_UNAVAILABLE", "Host jobs controller is unavailable or its owner limit has been reached.") from None
+            except JobError as error:
+                raise fail("JOBS_UNAVAILABLE", error.message) from None
             return success("BACKGROUND_WAIT_STARTED", job_id=job, task=self.public(record))
         timeout = args.get("timeout_seconds", self.config.wait_timeout_seconds)
         if type(timeout) is not int or not 1 <= timeout <= self.config.wait_timeout_seconds:

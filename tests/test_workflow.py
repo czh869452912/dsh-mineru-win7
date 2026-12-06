@@ -216,25 +216,27 @@ async def test_bounded_task_and_manifest_pagination(plugin_context, task_server,
 
 
 async def test_wait_completion_and_jobs_notification_and_kill(plugin_context, task_server, tmp_path):
-    from dsh.jobs.local import LocalJobRegistry
-    from dsh.jobs.tool_jobs import ToolJobsPlugin
+    from dsh.jobs.current import CurrentLocalJobRegistry
+    from dsh.jobs.tool_current import CurrentToolJobs
     ctx, a, _, _ = await plugin_context()
-    await ctx.plugin(LocalJobRegistry)
-    await ctx.plugin(ToolJobsPlugin)
+    await ctx.plugin(CurrentLocalJobRegistry)
     identifier = await submit(ctx, a, tmp_path)
+    unavailable = await call(ctx, a, "wait", task_id=identifier, background=True)
+    assert unavailable["code"] == "JOBS_UNAVAILABLE"
+    await ctx.plugin(CurrentToolJobs, config=dict(completionDelivery="quiet"))
     task_server["status"] = "completed"
     result = await call(ctx, a, "wait", task_id=identifier, background=True)
     assert result["ok"], result
     deadline = asyncio.get_running_loop().time() + 3
-    while ctx.get("jobs").get(result["job_id"], caller=a)["status"] == "running":
+    while ctx.get("jobs").get(result["job_id"], caller=a.id)["status"] == "running":
         assert asyncio.get_running_loop().time() < deadline
         await asyncio.sleep(0.01)
-    assert ctx.get("jobs").get(result["job_id"], caller=a)["status"] == "completed"
+    assert ctx.get("jobs").get(result["job_id"], caller=a.id)["status"] == "completed"
     assert a.inbox.next_turn or a.inbox.next_step
     task_server["status"] = "processing"
     result = await call(ctx, a, "wait", task_id=identifier, background=True)
-    assert ctx.get("jobs").kill(result["job_id"], caller=a) == "requested"
-    assert (await ctx.get("jobs").wait(result["job_id"], 3000, caller=a))["status"] == "killed"
+    assert ctx.get("jobs").kill(result["job_id"], caller=a.id) == "requested"
+    assert (await ctx.get("jobs").wait(result["job_id"], 3000, caller=a.id))["status"] == "killed"
     assert all(method != "DELETE" for method, _, _, _ in task_server["requests"])
 
 

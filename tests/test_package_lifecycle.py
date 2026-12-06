@@ -31,7 +31,7 @@ async def test_zip_install_canonical_boot_all_tools_unload_and_remove(tmp_path, 
     home = tmp_path / "home"
     monkeypatch.setenv("DSH_HOME", str(home))
     profile = home / "profiles" / "mineru-scaffold-test"
-    init_profile(str(profile), [], "startup")
+    init_profile(str(profile), [])
     (profile / "cordis.patch.yml").write_text(
         "- insert:\n"
         "    - id: system-prompt\n      name: '@deepseek-ai/dsh-system-prompt'\n"

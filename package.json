@@ -1,6 +1,6 @@
 {
   "name": "dsh-mineru-win7",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "description": "Python 3.8 MinerU legacy Tasks client with Office Gateway, durable artifacts and an optional original-shell Web panel.",
   "license": "MIT",
   "private": true,
@@ -19,8 +19,8 @@
       ],
       "minHostVersion": [
         0,
-        1,
-        5
+        2,
+        2
       ],
       "dependencies": []
     },
@@ -76,10 +76,10 @@
     },
     "webArtifacts": {
       "formatVersion": 1,
-      "targetUpstream": "a4c74a91e06b00fe0b0937bde982170c526cc842",
+      "targetUpstream": "38a6a5c965aa99ab525161efb7cc5cf1fe62fced",
       "files": {
-        "client/client.js": "aea6098b9f809e301c4fcce1758aa7507baa29f6a68878f84f7214555520f15a",
-        "client/client.js.map": "45a31534f883fdf4dbde4160a0140a933bc400abda860fd1b8976e7b0a65aea3",
+        "client/client.js": "7746b075108cda172c0eb76b3d733b43fe89445259d9cedad7b6e205f2b17ec5",
+        "client/client.js.map": "e3363f45ac06236e9935f280e51e73115ec1f1cd3c4e275c5b8120a01707ee7d",
         "remote/contract.json": "8d5ff0ca89663563e699abe27d9dbc31f92e9c6bdb8aeabaf35f286d5ea18af0",
         "remote/typert.py": "89263d58ed63e0a11cf0cfa91ae45eb91507b83de4cc17d361e147d5f5ff4b35"
       }
